@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NOVA — Agencia Creativa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f0e8;
+      --accent: #e8ff00;
+      --muted: #3a3a3a;
+      --mid: #1c1c1c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: transform 0.15s ease;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 40px; height: 40px;
+      border: 1px solid rgba(232,255,0,0.5);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transition: top 0.12s ease, left 0.12s ease, width 0.2s, height 0.2s;
+    }
+    body:has(a:hover) .cursor-ring,
+    body:has(button:hover) .cursor-ring {
+      width: 60px; height: 60px;
+      margin-top: -10px; margin-left: -10px;
+    }
+
+    /* Noise overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 28px 60px;
+      mix-blend-mode: normal;
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 4px;
+      color: var(--accent);
+    }
+    .nav-links { display: flex; gap: 40px; }
+    .nav-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      transition: opacity 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 60px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg-number {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(200px, 35vw, 500px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+      pointer-events: none;
+      user-select: none;
+      animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-2deg); }
+      50% { transform: translate(-50%, -52%) rotate(2deg); }
+    }
+
+    .hero-tag {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 12vw, 180px);
+      line-height: 0.9;
+      letter-spacing: -2px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+    .hero-title span { color: var(--accent); }
+    .hero-sub {
+      margin-top: 32px;
+      font-size: 1rem;
+      font-weight: 300;
+      color: rgba(245,240,232,0.55);
+      max-width: 400px;
+      line-height: 1.6;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.7s forwards;
+    }
+    .hero-cta {
+      margin-top: 48px;
+      display: flex; gap: 20px; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.9s forwards;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--black);
+      border: none;
+      padding: 16px 40px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(232,255,0,0.25);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--white);
+      border: 1px solid rgba(245,240,232,0.3);
+      padding: 16px 40px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: none;
+      transition: border-color 0.2s, color 0.2s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .hero-scroll {
+      position: absolute; right: 60px; bottom: 80px;
+      writing-mode: vertical-rl;
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.3);
+      display: flex; align-items: center; gap: 12px;
+      opacity: 0;
+      animation: fadeUp 1s 1.2s forwards;
+    }
+    .hero-scroll::before {
+      content: '';
+      width: 1px;
+      height: 60px;
+      background: rgba(245,240,232,0.2);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* MARQUEE */
+    .marquee-section {
+      border-top: 1px solid var(--muted);
+      border-bottom: 1px solid var(--muted);
+      padding: 20px 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex; gap: 0;
+      animation: marquee 18s linear infinite;
+      white-space: nowrap;
+    }
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.25);
+      padding: 0 40px;
+    }
+    .marquee-item.accent { color: var(--accent); }
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* WORK */
+    .section { padding: 120px 60px; }
+    .section-label {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 6vw, 90px);
+      line-height: 1;
+      margin-bottom: 60px;
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .work-card {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 4/3;
+      background: var(--mid);
+      cursor: none;
+    }
+    .work-card:first-child { grid-row: span 2; aspect-ratio: auto; }
+    .work-card-bg {
+      position: absolute; inset: 0;
+      transition: transform 0.6s ease;
+    }
+    .work-card:hover .work-card-bg { transform: scale(1.05); }
+    .c1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+    .c2 { background: linear-gradient(135deg, #2d1b00 0%, #5a3e00 100%); }
+    .c3 { background: linear-gradient(135deg, #1a0030 0%, #3d0060 100%); }
+    .c4 { background: linear-gradient(135deg, #002d1a 0%, #00603d 100%); }
+
+    .work-card-content {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      justify-content: flex-end;
+      padding: 36px;
+      background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+    .work-card:hover .work-card-content { opacity: 1; }
+    .work-card-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+    }
+    .work-card-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 2rem;
+      letter-spacing: 2px;
+    }
+
+    /* Decorative shapes inside cards */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.15;
+    }
+    .s1 { width: 300px; height: 300px; background: #4080ff; top: -80px; right: -80px; }
+    .s2 { width: 200px; height: 200px; background: #ffaa00; bottom: 20px; left: 20px; }
+    .s3 { width: 150px; height: 150px; background: #aa00ff; top: 40px; left: 40px; }
+    .s4 { width: 250px; height: 250px; background: #00ff88; top: -50px; left: -50px; }
+
+    /* STATS */
+    .stats-section {
+      padding: 80px 60px;
+      background: var(--mid);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+    }
+    .stat-box {
+      padding: 60px 40px;
+      background: var(--black);
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 6vw, 90px);
+      color: var(--accent);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.4);
+      margin-top: 12px;
+    }
+
+    /* SERVICES */
+    .services-list { display: flex; flex-direction: column; gap: 2px; }
+    .service-item {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 40px 0;
+      border-bottom: 1px solid rgba(245,240,232,0.08);
+      cursor: none;
+      transition: padding-left 0.3s;
+    }
+    .service-item:hover { padding-left: 20px; }
+    .service-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      color: var(--accent);
+      width: 60px;
+      letter-spacing: 2px;
+    }
+    .service-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(28px, 3.5vw, 48px);
+      flex: 1;
+      letter-spacing: 2px;
+    }
+    .service-tag {
+      font-size: 0.7rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.3);
+    }
+    .service-arrow {
+      font-size: 1.5rem;
+      transition: transform 0.3s;
+    }
+    .service-item:hover .service-arrow { transform: translateX(8px); }
+
+    /* CONTACT */
+    .contact-section {
+      padding: 160px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .contact-section::before {
+      content: 'HABLEMOS';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(100px, 18vw, 280px);
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255,255,255,0.03);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .contact-label {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .contact-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 8vw, 120px);
+      line-height: 0.9;
+      margin-bottom: 48px;
+    }
+    .contact-email {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(18px, 2.5vw, 32px);
+      font-weight: 300;
+      color: rgba(245,240,232,0.5);
+      text-decoration: none;
+      display: block;
+      margin-bottom: 60px;
+      transition: color 0.3s;
+    }
+    .contact-email:hover { color: var(--accent); }
+
+    /* FOOTER */
+    footer {
+      padding: 40px 60px;
+      border-top: 1px solid var(--muted);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 4px;
+      color: var(--accent);
+    }
+    .footer-copy {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.3);
+    }
+    .footer-socials { display: flex; gap: 28px; }
+    .footer-socials a {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.4);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-socials a:hover { color: var(--accent); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .hero, .section { padding-left: 24px; padding-right: 24px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .work-card:first-child { grid-row: span 1; aspect-ratio: 4/3; }
+      .stats-section { grid-template-columns: 1fr 1fr; padding: 40px 24px; }
+      footer { flex-direction: column; gap: 20px; text-align: center; }
+      .hero-scroll { display: none; }
+      .contact-section { padding: 80px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">NOVA</div>
+    <div class="nav-links">
+      <a href="#trabajo">Trabajo</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#contacto">Contacto</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-number">01</div>
+    <p class="hero-tag">✦ Agencia Creativa — 2025</p>
+    <h1 class="hero-title">
+      Diseño<br/>que<br/><span>mueve.</span>
+    </h1>
+    <p class="hero-sub">Creamos marcas, experiencias digitales y estrategia visual que dejan huella en quien las ve.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="document.getElementById('contacto').scrollIntoView({behavior:'smooth'})">Empezar proyecto</button>
+      <a href="#trabajo" class="btn-ghost">Ver trabajo</a>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-section">
+    <div class="marquee-track">
+      <span class="marquee-item">Branding</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Web Design</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Motion</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Estrategia</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Identidad Visual</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Branding</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Web Design</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Motion</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Estrategia</span>
+      <span class="marquee-item accent">✦</span>
+      <span class="marquee-item">Identidad Visual</span>
+      <span class="marquee-item accent">✦</span>
+    </div>
+  </div>
+
+  <!-- TRABAJO -->
+  <section class="section" id="trabajo">
+    <p class="section-label">✦ Proyectos seleccionados</p>
+    <h2 class="section-title">Trabajo<br/>reciente</h2>
+    <div class="work-grid">
+      <div class="work-card">
+        <div class="work-card-bg c1">
+          <div class="shape s1"></div>
+          <div class="shape s2"></div>
+        </div>
+        <div class="work-card-content">
+          <span class="work-card-num">01 — Branding</span>
+          <span class="work-card-name">Zenith Corp</span>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-card-bg c2">
+          <div class="shape s3"></div>
+        </div>
+        <div class="work-card-content">
+          <span class="work-card-num">02 — Web</span>
+          <span class="work-card-name">Aurea Studio</span>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-card-bg c3">
+          <div class="shape s4"></div>
+        </div>
+        <div class="work-card-content">
+          <span class="work-card-num">03 — Motion</span>
+          <span class="work-card-name">Pulsar Agency</span>
+        </div>
+      </div>
+      <div class="work-card">
+        <div class="work-card-bg c4">
+          <div class="shape s1"></div>
+        </div>
+        <div class="work-card-content">
+          <span class="work-card-num">04 — Identidad</span>
+          <span class="work-card-name">Terra Foods</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="stat-box">
+      <div class="stat-num" data-target="84">0</div>
+      <div class="stat-label">Proyectos</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="12">0</div>
+      <div class="stat-label">Años de experiencia</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="97">0</div>
+      <div class="stat-label">% Clientes felices</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" data-target="23">0</div>
+      <div class="stat-label">Premios</div>
+    </div>
+  </div>
+
+  <!-- SERVICIOS -->
+  <section class="section" id="servicios">
+    <p class="section-label">✦ Lo que hacemos</p>
+    <h2 class="section-title">Servicios</h2>
+    <div class="services-list">
+      <div class="service-item">
+        <span class="service-num">01</span>
+        <span class="service-name">Branding & Identidad</span>
+        <span class="service-tag">Visual</span>
+        <span class="service-arrow">→</span>
+      </div>
+      <div class="service-item">
+        <span class="service-num">02</span>
+        <span class="service-name">Diseño Web</span>
+        <span class="service-tag">Digital</span>
+        <span class="service-arrow">→</span>
+      </div>
+      <div class="service-item">
+        <span class="service-num">03</span>
+        <span class="service-name">Motion & Animación</span>
+        <span class="service-tag">Movimiento</span>
+        <span class="service-arrow">→</span>
+      </div>
+      <div class="service-item">
+        <span class="service-num">04</span>
+        <span class="service-name">Estrategia Creativa</span>
+        <span class="service-tag">Consultoría</span>
+        <span class="service-arrow">→</span>
+      </div>
+      <div class="service-item">
+        <span class="service-num">05</span>
+        <span class="service-name">Campañas Digitales</span>
+        <span class="service-tag">Marketing</span>
+        <span class="service-arrow">→</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <section class="contact-section" id="contacto">
+    <p class="contact-label">✦ Siguiente paso</p>
+    <h2 class="contact-title">¿Tienes un<br/>proyecto?</h2>
+    <a class="contact-email" href="mailto:hola@novacreativa.com">hola@novacreativa.com</a>
+    <button class="btn-primary">Cuéntanos tu idea</button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">NOVA</div>
+    <div class="footer-copy">© 2025 Nova Creativa</div>
+    <div class="footer-socials">
+      <a href="#">Instagram</a>
+      <a href="#">Behance</a>
+      <a href="#">LinkedIn</a>
+    </div>
+  </footer>
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX - 6 + 'px';
+      cursor.style.top = e.clientY - 6 + 'px';
+      ring.style.left = e.clientX - 20 + 'px';
+      ring.style.top = e.clientY - 20 + 'px';
+    });
+
+    // Counter animation
+    const counters = document.querySelectorAll('[data-target]');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = +el.dataset.target;
+          let count = 0;
+          const step = target / 60;
+          const timer = setInterval(() => {
+            count += step;
+            if (count >= target) { count = target; clearInterval(timer); }
+            el.textContent = Math.floor(count);
+          }, 20);
+          observer.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+    counters.forEach(c => observer.observe(c));
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.service-item, .work-card, .stat-box');
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '0';
+          entry.target.style.transform = 'translateY(20px)';
+          entry.target.style.transition = `opacity 0.6s ${i * 0.07}s ease, transform 0.6s ${i * 0.07}s ease`;
+          setTimeout(() => {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+          }, 50);
+          revealObs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => revealObs.observe(r));
+  </script>
+</body>
+</html>
